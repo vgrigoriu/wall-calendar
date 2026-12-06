@@ -14,10 +14,10 @@ header = '''#set page(paper: "a4", flipped: true, margin: 11pt, columns: 3)
   stroke: (x: none, y: 0.5pt + gray),
 )
 
-#let day(dayOfMonth, dayOfWeek, label, background) = (
+#let day(dayOfMonth, dayOfWeek, label, background, isAdobe) = (
   table.cell([#dayOfMonth], fill: background),
   table.cell([#dayOfWeek], fill: background),
-  table.cell(text([#label], style: "italic", size: 9pt), fill: background),
+  table.cell([#text([#label], style: "italic", size: 9pt)#if isAdobe [#h(2pt)#box(image("Adobe_icon_RGB_red.svg", height: 7pt))]], fill: background),
 )
 #let endOfWeek = table.hline(stroke: 3pt + red)
 '''
@@ -159,7 +159,7 @@ adobe_days = {
     },
     2027: {
         8: {
-            16: "Sf. Maria"
+            16: "Sf. Maria",
         }
     }
 }
@@ -220,18 +220,17 @@ for month in range(1, 13):
         is_vacation = day in vacation_days.get(year, {}).get(month, [])
         is_weekend = day_of_week in ['Saturday', 'Sunday']
 
-        label = adobe or holiday or note or ''
+        label = ' / '.join(filter(None, (adobe, holiday, note)))
 
         if is_weekend or holiday:
             background = 'rgb("ffdddd")'
-        elif adobe:
-            background = 'rgb("ddffff")'
         elif is_vacation:
             background = 'rgb("ddffdd")'
         else:
             background = 'none'
 
-        print(f'  ..day({day:>2},"{romanian_initial}","{label}",{background}),')
+        typst_is_adobe = str(bool(adobe)).lower()
+        print(f'  ..day({day:>2},"{romanian_initial}","{label}",{background},{typst_is_adobe}),')
 
         if day_of_week == 'Sunday':
             print("  endOfWeek,")
