@@ -14,27 +14,10 @@ header = '''#set page(paper: "a4", flipped: true, margin: 11pt, columns: 3)
   stroke: (x: none, y: 0.5pt + gray),
 )
 
-#let weekday(dayOfMonth, dayOfWeek) = return ([#dayOfMonth],[#dayOfWeek],[])
-#let noteday(dayOfMonth, dayOfWeek, note) = return ([#dayOfMonth],[#dayOfWeek],text([#note], style: "italic", size: 9pt))
-#let weekend(dayOfMonth, dayOfWeek) = return (
-  table.cell([#dayOfMonth], fill: rgb("ffdddd")),
-  table.cell([#dayOfWeek], fill: rgb("ffdddd")),
-  table.cell([], fill: rgb("ffdddd")),
-)
-#let vacatio(dayOfMonth, dayOfWeek) = return (
-  table.cell([#dayOfMonth], fill: rgb("ddffdd")),
-  table.cell([#dayOfWeek], fill: rgb("ddffdd")),
-  table.cell([], fill: rgb("ddffdd")),
-)
-#let adbeday(dayOfMonth, dayOfWeek, holiday) = return (
-  table.cell([#dayOfMonth], fill: rgb("ddffff")),
-  table.cell([#dayOfWeek], fill: rgb("ddffff")),
-  table.cell(text([#holiday], style: "italic", size: 9pt), fill: rgb("ddffff")),
-)
-#let holiday(dayOfMonth, dayOfWeek, holiday) = return (
-  table.cell([#dayOfMonth], fill: rgb("ffdddd")),
-  table.cell([#dayOfWeek], fill: rgb("ffdddd")),
-  table.cell(text([#holiday], style: "italic", size: 9pt), fill: rgb("ffdddd")),
+#let day(dayOfMonth, dayOfWeek, label, background) = (
+  table.cell([#dayOfMonth], fill: background),
+  table.cell([#dayOfWeek], fill: background),
+  table.cell(text([#label], style: "italic", size: 9pt), fill: background),
 )
 #let endOfWeek = table.hline(stroke: 3pt + red)
 '''
@@ -99,6 +82,39 @@ holidays = {
             1: "Ziua națională",
             25: "Crăciun",
         },
+    },
+    2027: {
+        1: {
+            1: "Anul nou",
+            2: "Anul nou",
+            6: "Boboteaza",
+            7: "Sf. Ioan Botezătorul",
+            24: "Unirea Principatelor",
+        },
+        4: {
+            30: "Vinerea mare",
+        },
+        5: {
+            1: "Ziua muncii",
+            2: "Paște",
+            3: "Paște"
+        },
+        6: {
+            1: "Ziua copilului",
+            20: "Rusalii",
+            21: "Rusalii",
+        },
+        8: {
+            15: "Sf. Maria",
+        },
+        11: {
+            30: "Sf. Andrei",
+        },
+        12: {
+            1: "Ziua națională",
+            25: "Crăciun",
+            26: "Crăciun",
+        },
     }
 }
 
@@ -106,6 +122,12 @@ vacation_days = {
     2026: {
         2: [16, 17, 18, 19, 20],
         4: [6, 7, 8, 9, 14],
+    },
+    2027: {
+        1: [4, 5, 8],
+        2: [22, 23, 24, 25, 26],
+        4: [26, 27, 28, 29],
+        5: [4],
     }
 }
 
@@ -134,6 +156,11 @@ adobe_days = {
             30: "Winter break",
             31: "Winter break",
         },
+    },
+    2027: {
+        8: {
+            16: "Sf. Maria"
+        }
     }
 }
 
@@ -152,6 +179,26 @@ notes = {
         9: {
             7: "prima zi de școală",
         },
+    },
+    2027: {
+        1: {
+            16: "Dan & Phil",
+        },
+        4: {
+            3: "Wicked",
+        },
+        5: {
+            21: "Fall Out Boy"
+        },
+        6: {
+            18: "Ultima zi de școală",
+            25: "JitP",
+            26: "JitP",
+            27: "JitP",
+        },
+        9: {
+            6: "Prima zi de școală",
+        }
     }
 }
 
@@ -167,22 +214,24 @@ for month in range(1, 13):
         day_of_week = current_date.strftime("%A")
         romanian_initial = romanian_days[day_of_week]
 
-        day_name = None
-        if day_name := adobe_days.get(year, {}).get(month, {}).get(day):
-            day_type = "adbeday"
-        elif day_name := holidays.get(year, {}).get(month, {}).get(day):
-            day_type = "holiday"
-        elif day_name := notes.get(year, {}).get(month, {}).get(day):
-            day_type = "noteday"
-        elif day in vacation_days.get(year, {}).get(month, []):
-            day_type = "vacatio"
-        elif day_of_week in ['Saturday', 'Sunday']:
-            day_type = "weekend"
-        else:
-            day_type = "weekday"
+        adobe = adobe_days.get(year, {}).get(month, {}).get(day)
+        holiday = holidays.get(year, {}).get(month, {}).get(day)
+        note = notes.get(year, {}).get(month, {}).get(day)
+        is_vacation = day in vacation_days.get(year, {}).get(month, [])
+        is_weekend = day_of_week in ['Saturday', 'Sunday']
 
-        formatted_day_name = f',"{day_name}"' if day_name else ''
-        print(f'  ..{day_type}({day:>2},"{romanian_initial}"{formatted_day_name}),')
+        label = adobe or holiday or note or ''
+
+        if is_weekend or holiday:
+            background = 'rgb("ffdddd")'
+        elif adobe:
+            background = 'rgb("ddffff")'
+        elif is_vacation:
+            background = 'rgb("ddffdd")'
+        else:
+            background = 'none'
+
+        print(f'  ..day({day:>2},"{romanian_initial}","{label}",{background}),')
 
         if day_of_week == 'Sunday':
             print("  endOfWeek,")
