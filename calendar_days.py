@@ -17,7 +17,7 @@ header = '''#set page(paper: "a4", flipped: true, margin: 11pt, columns: 3)
   stroke: (x: none, y: 0.5pt + gray),
 )
 
-#let day(dayOfMonth, dayOfWeek, label, background, isAdobe) = (
+#let day(dayOfMonth, dayOfWeek, label, background, isAdobe: false) = (
   table.cell([#dayOfMonth], fill: background),
   table.cell([#dayOfWeek], fill: background),
   table.cell([#text([#label], style: "italic", size: 9pt)#if isAdobe [#h(2pt)#box(image("Adobe_icon_RGB_red.svg", height: 7pt))]], fill: background),
@@ -83,8 +83,8 @@ for month in range(1, 13):
         else:
             background = 'none'
 
-        typst_is_adobe = str(adobe is not None).lower()
-        print(f'  ..day({day:>2},"{romanian_initial}","{label}",{background},{typst_is_adobe}),')
+        adobe_argument = ',isAdobe: true' if adobe is not None else ''
+        print(f'  ..day({day:>2},"{romanian_initial}","{label}",{background}{adobe_argument}),')
 
         if day_of_week == 'Sunday':
             print("  endOfWeek,")
