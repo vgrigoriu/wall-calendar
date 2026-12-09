@@ -12,7 +12,7 @@
 
   Edit `YEAR.calendar` in the current directory before generating the calendar.
 
-      YEAR=2026
+      YEAR=2027
       uv run calendar_days.py $YEAR >"calendar$YEAR.typ" && \
       typst compile "calendar$YEAR.typ" && \
       open "calendar$YEAR.pdf"
