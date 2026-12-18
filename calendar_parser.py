@@ -26,6 +26,7 @@ def parse_calendar(text: str, *, source: str = '<string>') -> CalendarData:
         June 19
         [notes]
         June 24: EN: mate
+        June 25-27: JitP
         [vacation]
         February: 22-26
         April: 6, 7, 9-10
@@ -52,7 +53,7 @@ def parse_calendar(text: str, *, source: str = '<string>') -> CalendarData:
         return CalendarData(
             holidays=_parse_day_entries(sections['holidays']),
             adobe_days=_parse_day_entries(sections['adobe'], label_optional=True),
-            notes=_parse_day_entries(sections['notes']),
+            notes=_parse_day_entries(sections['notes'], allow_ranges=True),
             vacation_days=_parse_vacation(sections['vacation']),
         )
     except ValueError as error:
@@ -81,14 +82,7 @@ def _parse_vacation(lines: list[tuple[int, str]]) -> dict[int, list[int]]:
             month = _MONTHS[key.strip()]
             days = vacation_days.setdefault(month, [])
             for item in value.split(','):
-                start, separator, end = item.strip().partition('-')
-                first = int(start)
-                last = int(end) if separator else first
-                if first > last:
-                    raise ValueError('range starts after it ends')
-                if first < 1 or last > _max_day(month):
-                    raise ValueError('invalid day of month')
-                days.extend(range(first, last + 1))
+                days.extend(_parse_day_range(item.strip(), month))
     except KeyError as error:
         raise ValueError(f'{line_number}: unknown month: {error.args[0]}') from error
     except ValueError as error:
@@ -97,7 +91,8 @@ def _parse_vacation(lines: list[tuple[int, str]]) -> dict[int, list[int]]:
 
 
 def _parse_day_entries(
-    lines: list[tuple[int, str]], *, label_optional: bool = False
+    lines: list[tuple[int, str]], *, label_optional: bool = False,
+    allow_ranges: bool = False,
 ) -> dict[int, dict[int, str]]:
     days = {}
     try:
@@ -109,15 +104,30 @@ def _parse_day_entries(
                 raise ValueError('missing label after colon')
             month_name, day_text = key.split()
             month = _MONTHS[month_name]
-            day = int(day_text)
-            if not 1 <= day <= _max_day(month):
-                raise ValueError('invalid day of month')
-            days.setdefault(month, {})[day] = value.strip()
+            day_range = _parse_day_range(day_text, month, allow_ranges=allow_ranges)
+            month_days = days.setdefault(month, {})
+            for day in day_range:
+                month_days[day] = ' / '.join(
+                    filter(None, (month_days.get(day), value.strip()))
+                )
     except KeyError as error:
         raise ValueError(f'{line_number}: unknown month: {error.args[0]}') from error
     except ValueError as error:
         raise ValueError(f'{line_number}: {error}') from error
     return days
+
+
+def _parse_day_range(
+    text: str, month: int, *, allow_ranges: bool = True
+) -> range:
+    start, separator, end = text.partition('-') if allow_ranges else (text, '', '')
+    first = int(start)
+    last = int(end) if separator else first
+    if first > last:
+        raise ValueError('range starts after it ends')
+    if first < 1 or last > _max_day(month):
+        raise ValueError('invalid day of month')
+    return range(first, last + 1)
 
 
 def _max_day(month: int) -> int:

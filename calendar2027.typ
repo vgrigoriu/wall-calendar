@@ -11,7 +11,7 @@
 #let day(dayOfMonth, dayOfWeek, label: "", background: none, isAdobe: false) = (
   table.cell([#dayOfMonth], fill: background),
   table.cell([#dayOfWeek], fill: background),
-  table.cell([#text([#label], style: "italic", size: 9pt)#if isAdobe [#h(2pt)#box(image("Adobe_icon_RGB_red.svg", height: 7pt))]], fill: background),
+  table.cell([#if isAdobe [#box(image("Adobe_icon_RGB_red.svg", height: 7pt))#if label != "" [#h(2pt)]]#text([#label], style: "italic", size: 9pt)], fill: background),
 )
 #let endOfWeek = table.hline(stroke: 3pt + red)
 
@@ -32,10 +32,10 @@
   ..day(11,"L"),
   ..day(12,"M"),
   ..day(13,"M"),
-  ..day(14,"J"),
-  ..day(15,"V"),
-  ..day(16,"S",label: "Dan & Phil",background: rgb("ffdddd")),
-  ..day(17,"D",background: rgb("ffdddd")),
+  ..day(14,"J",label: "CPH"),
+  ..day(15,"V",label: "CPH"),
+  ..day(16,"S",label: "Dan & Phil / CPH",background: rgb("ffdddd")),
+  ..day(17,"D",label: "CPH",background: rgb("ffdddd")),
   endOfWeek,
   ..day(18,"L"),
   ..day(19,"M"),
@@ -164,21 +164,21 @@
   ..day(21,"M"),
   ..day(22,"J"),
   ..day(23,"V"),
-  ..day(24,"S",background: rgb("ffdddd")),
-  ..day(25,"D",background: rgb("ffdddd")),
+  ..day(24,"S",label: "tabără",background: rgb("ffdddd")),
+  ..day(25,"D",label: "tabără",background: rgb("ffdddd")),
   endOfWeek,
-  ..day(26,"L",background: rgb("ddffdd")),
-  ..day(27,"M",background: rgb("ddffdd")),
-  ..day(28,"M",background: rgb("ddffdd")),
-  ..day(29,"J",background: rgb("ddffdd"),isAdobe: true),
-  ..day(30,"V",label: "Vinerea mare",background: rgb("ffdddd")),
+  ..day(26,"L",label: "tabără",background: rgb("ddffdd")),
+  ..day(27,"M",label: "tabără",background: rgb("ddffdd")),
+  ..day(28,"M",label: "tabără",background: rgb("ddffdd")),
+  ..day(29,"J",label: "tabără",background: rgb("ddffdd"),isAdobe: true),
+  ..day(30,"V",label: "Vinerea mare / tabără",background: rgb("ffdddd")),
 )
 
 #colbreak()
 
 #table(
   table.header[][Mai][],
-  ..day( 1,"S",label: "Ziua muncii",background: rgb("ffdddd")),
+  ..day( 1,"S",label: "Ziua muncii / tabără",background: rgb("ffdddd")),
   ..day( 2,"D",label: "Paște",background: rgb("ffdddd")),
   endOfWeek,
   ..day( 3,"L",label: "Paște",background: rgb("ffdddd")),

@@ -59,6 +59,56 @@ class CalendarParserTest(unittest.TestCase):
             },
         ))
 
+    def test_note_ranges(self):
+        text = dedent("""\
+            [notes]
+            June 25-27: JitP
+            February 28-29: Leap: note
+            April 30-30: One day
+            June 26: Another note
+            June 27-28: Later range
+        """)
+
+        self.assertEqual(parse_calendar(text).notes, {
+            2: {28: 'Leap: note', 29: 'Leap: note'},
+            4: {30: 'One day'},
+            6: {
+                25: 'JitP',
+                26: 'JitP / Another note',
+                27: 'JitP / Later range',
+                28: 'Later range',
+            },
+        })
+
+    def test_overlapping_labels_preserve_input_order_across_sections(self):
+        text = dedent("""\
+            [notes]
+            January 16: Dan & Phil
+            January 14-17: CPH
+            [notes]
+            January 16: Dinner
+            [holidays]
+            January 1: First holiday
+            January 1: Last holiday
+            [adobe]
+            January 4: First label
+            January 4
+            January 4: Second label
+            January 5
+            January 5: Another label
+            January 6
+            January 6
+        """)
+
+        data = parse_calendar(text)
+        self.assertEqual(data.notes, {
+            1: {14: 'CPH', 15: 'CPH', 16: 'Dan & Phil / CPH / Dinner', 17: 'CPH'},
+        })
+        self.assertEqual(data.holidays, {1: {1: 'First holiday / Last holiday'}})
+        self.assertEqual(data.adobe_days, {
+            1: {4: 'First label / Second label', 5: 'Another label', 6: ''},
+        })
+
     def test_invalid_entries_are_rejected(self):
         for content, message in (
             ("""
@@ -81,6 +131,26 @@ class CalendarParserTest(unittest.TestCase):
                 [notes]
                 April 31: Note
             """, 'calendar:2: invalid day of month'),
+            ("""
+                [notes]
+                June 25-17: JitP
+            """, 'calendar:2: range starts after it ends'),
+            ("""
+                [notes]
+                June 29-31: Note
+            """, 'calendar:2: invalid day of month'),
+            ("""
+                [notes]
+                June 0-2: Note
+            """, 'calendar:2: invalid day of month'),
+            ("""
+                [notes]
+                June 25-27
+            """, 'calendar:2: missing colon'),
+            ("""
+                [notes]
+                June 25-27:
+            """, 'calendar:2: missing label after colon'),
             ("""
                 [vacation]
                 February: 28-30

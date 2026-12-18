@@ -20,7 +20,7 @@ header = '''#set page(paper: "a4", flipped: true, margin: 11pt, columns: 3)
 #let day(dayOfMonth, dayOfWeek, label: "", background: none, isAdobe: false) = (
   table.cell([#dayOfMonth], fill: background),
   table.cell([#dayOfWeek], fill: background),
-  table.cell([#text([#label], style: "italic", size: 9pt)#if isAdobe [#h(2pt)#box(image("Adobe_icon_RGB_red.svg", height: 7pt))]], fill: background),
+  table.cell([#if isAdobe [#box(image("Adobe_icon_RGB_red.svg", height: 7pt))#if label != "" [#h(2pt)]]#text([#label], style: "italic", size: 9pt)], fill: background),
 )
 #let endOfWeek = table.hline(stroke: 3pt + red)
 '''
